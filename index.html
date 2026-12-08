@@ -101,12 +101,15 @@ document.querySelectorAll('li').forEach(function(li){
   function open(e){
     var st=li.querySelector('a.store'),r=st&&st.getBoundingClientRect();
     var hitStore=r&&e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8;
-    (hitStore?st:li.querySelector('a.main')).click();
+    // navigate the page itself, which adds a history entry so Back returns here
+    window.location.assign((hitStore?st:li.querySelector('a.main')).href);
   }
   shield.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,t:Date.now()}});
   shield.addEventListener('pointercancel',function(){down=null});
-  shield.addEventListener('pointerup',function(e){
-    if(down&&Date.now()-down.t>450&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<14){opened=Date.now();open(e)}
+  // touchend, not pointerup: iOS counts it as a user gesture
+  shield.addEventListener('touchend',function(e){
+    var f=e.changedTouches[0];
+    if(down&&Date.now()-down.t>450&&Math.hypot(f.clientX-down.x,f.clientY-down.y)<14){e.preventDefault();opened=Date.now();open(f)}
     down=null;
   });
   shield.addEventListener('click',function(e){if(Date.now()-opened>600)open(e)});
