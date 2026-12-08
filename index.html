@@ -96,16 +96,24 @@ document.querySelectorAll('li').forEach(function(li){
     if(!raf&&p!==v)raf=requestAnimationFrame(step);
   }
   var on=function(){go(1)},off=function(){go(0)};
-  // quick tap opens; a long press only previews the fill (iOS skips this page on Back if a hold navigates)
-  var shield=li.querySelector('.shield'),pressed=0;
-  function open(e){
+  // quick tap opens here; press-and-hold opens a new tab on lift, so this page is never lost
+  var shield=li.querySelector('.shield'),down=null,held=0;
+  function link(e){
     var st=li.querySelector('a.store'),r=st&&st.getBoundingClientRect();
     var hitStore=r&&e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8;
-    // navigate the page itself, which adds a history entry so Back returns here
-    window.location.assign((hitStore?st:li.querySelector('a.main')).href);
+    return (hitStore?st:li.querySelector('a.main')).href;
   }
-  shield.addEventListener('pointerdown',function(){pressed=Date.now()});
-  shield.addEventListener('click',function(e){if(!pressed||Date.now()-pressed<450)open(e);pressed=0});
+  shield.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,t:Date.now()}});
+  shield.addEventListener('pointercancel',function(){down=null});
+  shield.addEventListener('touchend',function(e){
+    var f=e.changedTouches[0];
+    if(down&&Date.now()-down.t>450){
+      e.preventDefault();held=Date.now();
+      if(Math.hypot(f.clientX-down.x,f.clientY-down.y)<14){var w=window.open(link(f),'_blank');if(w)w.opener=null}
+    }
+    down=null;
+  });
+  shield.addEventListener('click',function(e){if(Date.now()-held>600)window.location.assign(link(e))});
   li.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')on()});
   li.addEventListener('pointerdown',on);
   li.addEventListener('pointerleave',off);
