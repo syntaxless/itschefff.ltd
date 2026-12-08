@@ -51,6 +51,10 @@ li a{-webkit-touch-callout:none;-webkit-user-drag:none}
 /* touch screens: the finger lands on this layer, not the link, so there is no long-press link preview */
 .shield{display:none;position:absolute;inset:0;border-radius:14px;cursor:pointer}
 @media (hover:none) and (pointer:coarse){.shield{display:block}}
+/* tiles cascade in as they come into view */
+li.wait{opacity:0}
+li.enter{animation:enter .6s cubic-bezier(.2,.8,.2,1) var(--delay) backwards}
+@keyframes enter{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
 a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 footer{margin-top:40px;color:var(--dim);font-size:13px;text-align:center}
 </style></head><body><main>
@@ -65,6 +69,21 @@ footer{margin-top:40px;color:var(--dim);font-size:13px;text-align:center}
 document.addEventListener('touchstart',function(){},{passive:true});
 document.getElementById('year').textContent=new Date().getFullYear();
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!still&&'IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(entries){
+    var n=0;
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      var el=en.target;io.unobserve(el);
+      el.style.setProperty('--delay',(n++*90)+'ms');
+      el.classList.remove('wait');el.classList.add('enter');
+      el.addEventListener('animationend',function done(ev){
+        if(ev.target===el){el.classList.remove('enter');el.removeEventListener('animationend',done)}
+      });
+    });
+  });
+  document.querySelectorAll('li').forEach(function(el){el.classList.add('wait');io.observe(el)});
+}
 document.querySelectorAll('li').forEach(function(li){
   var fill=li.querySelector('.fill'),p=0,target=0,raf=0,last=0;
   // wave front plus a few droplets running ahead of it, all in one clip path
