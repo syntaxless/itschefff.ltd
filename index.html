@@ -121,10 +121,10 @@ var mk=s.querySelector('mask'),els=[];
 D.forEach(function(o){var p=document.createElementNS(NS,'path');p.setAttribute('d',o.d);p.setAttribute('fill','none');p.setAttribute('stroke','#fff');p.setAttribute('stroke-width',o.w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');mk.appendChild(p);els.push(p)});
 var fin=document.createElementNS(NS,'rect');fin.setAttribute('width','2873.12');fin.setAttribute('height','1747.41');fin.setAttribute('fill','#fff');fin.style.opacity=0;mk.appendChild(fin);
 img.replaceWith(s);
-els.forEach(function(p){var L=p.getTotalLength();p._L=L;p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+els.forEach(function(p){var L=p.getTotalLength();p._L=L;p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.style.opacity=0});
 var run=[];
 function play(){run.forEach(function(a){a.cancel()});run=[];var at=250;
-els.forEach(function(p,i){var o=D[i],L=p._L,kf=o.k.map(function(a){return{offset:a[0],strokeDashoffset:L*(1-a[1])}});kf[0].offset=0;kf[kf.length-1].offset=1;
+els.forEach(function(p,i){var o=D[i],L=p._L,kf=o.k.map(function(a){return{offset:a[0],strokeDashoffset:L*(1-a[1]),opacity:1}});kf[0].offset=0;kf[0].opacity=0;kf[1].opacity=1;kf[kf.length-1].offset=1;
 run.push(p.animate(kf,{duration:o.T*1000,delay:at,fill:'both',easing:'linear'}));at+=o.T*1000+GAP});
 run.push(fin.animate([{opacity:0},{opacity:1}],{duration:320,delay:at,fill:'both',easing:'ease-out'}))}
 var seen=false,io=new IntersectionObserver(function(e){if(!seen&&e[0].isIntersecting){seen=true;play();io.disconnect()}},{threshold:.9});
