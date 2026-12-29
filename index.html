@@ -125,10 +125,20 @@ document.querySelectorAll('li').forEach(function(li){
     var hitStore=r&&e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8;
     return (hitStore?st:li.querySelector('a.main')).href;
   }
-  shield.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,t:Date.now()}});
-  shield.addEventListener('pointercancel',function(){down=null});
+  // the longer you hold, the harder the tile shakes
+  var raf=0,t0=0,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function shake(){
+    var k=Math.min(1,Math.max(0,(Date.now()-t0-120)/1400)),a=k*k*4.5,r=k*k*2.2;
+    li.style.transform='translate('+((Math.random()-.5)*2*a).toFixed(2)+'px,'+((Math.random()-.5)*2*a).toFixed(2)+'px) rotate('+((Math.random()-.5)*2*r).toFixed(2)+'deg) scale(1.035)';
+    raf=requestAnimationFrame(shake);
+  }
+  function calmDown(){cancelAnimationFrame(raf);raf=0;li.style.transform='';li.style.transition=''}
+  shield.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,t:Date.now()};if(!calm){t0=Date.now();li.style.transition='none';raf=requestAnimationFrame(shake)}});
+  shield.addEventListener('pointermove',function(e){if(raf&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14)calmDown()});
+  shield.addEventListener('pointerup',calmDown);
+  shield.addEventListener('pointercancel',function(){down=null;calmDown()});
   shield.addEventListener('touchend',function(e){
-    var f=e.changedTouches[0];
+    calmDown();var f=e.changedTouches[0];
     if(down&&Date.now()-down.t>450){
       e.preventDefault();held=Date.now();
       if(Math.hypot(f.clientX-down.x,f.clientY-down.y)<14){var w=window.open(link(f),'_blank');if(w)w.opener=null}
